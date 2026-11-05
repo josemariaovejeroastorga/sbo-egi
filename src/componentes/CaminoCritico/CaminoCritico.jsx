@@ -17,10 +17,13 @@ export const deDias = (n) => {
   const mm = String(f.getUTCMonth() + 1).padStart(2, '0')
   return `${dd}/${mm}/${f.getUTCFullYear()}`
 }
-const normalizarPreds = (valor) =>
-  (Array.isArray(valor) ? valor : String(valor ?? '').split(/[,;]+/))
-    .map((p) => String(p).trim())
-    .filter(Boolean)
+const normalizarPreds = (valor) => [
+  ...new Set(
+    (Array.isArray(valor) ? valor : String(valor ?? '').split(/[,;]+/))
+      .map((p) => String(p).trim())
+      .filter(Boolean)
+  ),
+]
 
 export function calcularCaminoCritico(items) {
   // 1. Códigos repetidos
@@ -125,6 +128,7 @@ export function calcularCaminoCritico(items) {
       posicion: n.pos,
       es: n.es,
       designacion: n.designacion,
+      predecesores: n.preds,
       duracion: n.dur,
       inicioTemprano: deDias(inicioProyecto + n.es),
       finTemprano: deDias(inicioProyecto + n.ef - 1),

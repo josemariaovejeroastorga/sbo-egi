@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import {calcularCaminoCritico} from '../CaminoCritico/caminoCritico'
+import {calcularCaminoCritico} from '../CaminoCritico/CaminoCritico'
 import DiagramaGantt from '../DiagramaGannt/DiagramaGannt'
 
 function ModuloAnalisis({ items=[] }) {
