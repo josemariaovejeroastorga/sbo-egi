@@ -11,7 +11,7 @@ import './App.css'
 function App() {
 
   const [itemizadoConPredecesoras, setItemizadoConPredecesoras] = useState([])
-  console.log('APP estado:', itemizadoConPredecesoras, 'esArreglo =', Array.isArray(itemizadoConPredecesoras))
+ // console.log('APP estado:', itemizadoConPredecesoras, 'esArreglo =', Array.isArray(itemizadoConPredecesoras))
   return (
     <>
     <ModuloCarga onConfirmar={setItemizadoConPredecesoras}/>

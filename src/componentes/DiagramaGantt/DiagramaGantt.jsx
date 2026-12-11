@@ -43,11 +43,11 @@ function DiagramaGantt({ resultado, duracionTotal, calendario, diasHabiles }) {
     })
   })
   flechas.sort((a, b) => a.critica - b.critica) // las críticas se dibujan al final, encima
- console.log(
-  'flechas:', flechas.length,
-  '| campo predecesores presente:', 'predecesores' in filas[0],
-  '| ítems con predecesoras:', filas.filter((f) => f.predecesores?.length).length
-)
+ //console.log(
+  //'flechas:', flechas.length,
+  //'| campo predecesores presente:', 'predecesores' in filas[0],
+ // '| ítems con predecesoras:', filas.filter((f) => f.predecesores?.length).length
+//)
 
   const visibles = flechas.filter((fl) =>
     verFlechas === 'todas' ? true : verFlechas === 'criticas' ? fl.critica : false

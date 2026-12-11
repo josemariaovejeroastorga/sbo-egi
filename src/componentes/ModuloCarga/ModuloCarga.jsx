@@ -68,16 +68,16 @@ function ModuloCarga({onConfirmar}) {
       }))
       .filter((it) => it.item && it.fechaInicio && it.fechaFin)
       setItemizado(itemizadoLeido)
-      console.log(itemizadoLeido.slice(0, 5).map(i => [i.item, i.fechaInicio, i.fechaFin]))
+      //console.log(itemizadoLeido.slice(0, 5).map(i => [i.item, i.fechaInicio, i.fechaFin]))
       const posiciones = {}
           itemizadoLeido.forEach((it, i) => {
           ;(posiciones[it.item] ??= []).push(i + 4) // fila del Excel (los datos empiezan en la 4)
       })
-      console.table(
-      Object.entries(posiciones)
-      .filter(([, filas]) => filas.length > 1)
-      .map(([item, filas]) => ({ item, filasEnExcel: filas.join(', ') }))
-      )
+     // console.table(
+     // Object.entries(posiciones)
+     // .filter(([, filas]) => filas.length > 1)
+     // .map(([item, filas]) => ({ item, filasEnExcel: filas.join(', ') }))
+     // )
       const descartados = filas.length - itemizadoLeido.length
       if (descartados > 0) console.log(`Filas descartadas por falta de código o fechas: ${descartados}`)
       }
