@@ -1,4 +1,5 @@
-console.log('caminoCritico: versión nueva cargada')
+import { esHabil, habilesEntre, listaHabiles } from "../Calendario/Calendario"
+
 const MS_DIA = 86400000
 // Acepta dd/mm/aaaa. Devuelve NaN si la fecha está vacía o mal formada
 const aDias = (texto) => {
@@ -25,9 +26,10 @@ const normalizarPreds = (valor) => [
   ),
 ]
 
-export function calcularCaminoCritico(items) {
+export function calcularCaminoCritico(items, {diasHabiles=true} = {}) {
+
+  const habil = diasHabiles ? esHabil : () => true
   // 1. Códigos repetidos
-  console.log('items dentro de la función:', items)
   const conteo = {}
   items.forEach((it) => { conteo[it.item] = (conteo[it.item] || 0) + 1 })
   const repetidos = Object.keys(conteo).filter((k) => conteo[k] > 1)
@@ -64,6 +66,7 @@ export function calcularCaminoCritico(items) {
         preds: normalizarPreds(it.predecesores ?? it.predecesoras ?? it.predecesora),
         sucs: [],
         dur: aDias(it.fechaFin) - aDias(it.fechaInicio) + 1,
+        dur: Math.max(1, habilesEntre(aDias(it.fechaInicio), aDias(it.fechaFin), habil)),
       },
     ])
   )
@@ -121,19 +124,20 @@ export function calcularCaminoCritico(items) {
 
   // 8. Resultado con fechas calendario
   const inicioProyecto = Math.min(...items.map((i) => aDias(i.fechaInicio)))
+  const calendario = listaHabiles(inicioProyecto, total + 1, habil)
   const resultado = orden.map((id) => {
     const n = nodos.get(id)
     return {
       item: n.id,
       posicion: n.pos,
       es: n.es,
-      designacion: n.designacion,
       predecesores: n.preds,
+      designacion: n.designacion,
       duracion: n.dur,
-      inicioTemprano: deDias(inicioProyecto + n.es),
-      finTemprano: deDias(inicioProyecto + n.ef - 1),
-      inicioTardio: deDias(inicioProyecto + n.ls),
-      finTardio: deDias(inicioProyecto + n.lf - 1),
+      inicioTemprano: deDias(calendario[n.es]),
+      finTemprano: deDias(calendario[n.ef - 1]),
+      inicioTardio: deDias(calendario[n.ls]),
+      finTardio: deDias(calendario[n.lf - 1]),
       fechaInicioCargada: n.fechaInicio,
       fechaFinCargada: n.fechaFin,
       holgura: n.holgura,
@@ -141,5 +145,5 @@ export function calcularCaminoCritico(items) {
     }
   })
 
-  return { resultado, duracionTotal: total, inicioProyecto }
+  return { resultado, duracionTotal: total, calendario, diasHabiles, finproyecto:deDias(calendario[total-1]),}
 }

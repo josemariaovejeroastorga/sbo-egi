@@ -1,13 +1,29 @@
-import { useMemo } from 'react'
 import {calcularCaminoCritico} from '../CaminoCritico/CaminoCritico'
-import DiagramaGantt from '../DiagramaGannt/DiagramaGannt'
+import { useState, useMemo } from 'react'
+import DiagramaGantt from '../DiagramaGantt/DiagramaGantt'
 
-function ModuloAnalisis({ items=[] }) {
-  
-  console.log('ANÁLISIS renderizado con', items.length, 'ítems')
-  const analisis = useMemo(() => (items.length ? calcularCaminoCritico(items):null), [items])
-  console.log('analisis =', analisis)
-  if (!analisis) return <p>Todavía no hay predecesoras confirmadas</p>
+function ModuloAnalisis({ items = [] }) {
+
+  const [habiles, setHabiles] = useState(true)
+  const analisis = useMemo(
+    () => (items.length ? calcularCaminoCritico(items, { diasHabiles: habiles }) : null),
+    [items, habiles]
+  )
+
+  const selector = (
+    <label style={{ display: 'block', marginBottom: 8 }}>
+      <input
+        type="checkbox"
+        checked={habiles}
+        onChange={(e) => setHabiles(e.target.checked)}
+      />{' '}
+      Contar solo días hábiles (lunes a viernes, sin feriados)
+    </label>
+  )
+
+  if (!analisis) {
+    return <p>Todavía no hay predecesoras confirmadas.</p>
+  }
 
   if (analisis.error) {
     return (
@@ -17,7 +33,7 @@ function ModuloAnalisis({ items=[] }) {
         <ul>
           {analisis.detalle.map((d, i) => (
             <li key={i}>
-              {typeof d === 'string' ? `Ítem ${d}` : `Ítem ${d.item}: predecesora ${d.predecesora}`}
+              {typeof d === 'string' ? d : `Ítem ${d.item}: predecesora ${d.predecesora}`}
             </li>
           ))}
         </ul>
@@ -25,21 +41,25 @@ function ModuloAnalisis({ items=[] }) {
     )
   }
 
-  const critica = analisis.resultado.filter((r) => r.critica)
+  const unidad = habiles ? 'días hábiles' : 'días corridos'
+  const criticos = analisis.resultado.filter((r) => r.critica)
 
   return (
     <div>
       <h2>Análisis del camino crítico</h2>
+      {selector}
       <p>
-        Duración total: <b>{analisis.duracionTotal} días</b> · Ítems críticos:{' '}
-        <b>{critica.length}</b> de {analisis.resultado.length}
+        Duración total: <b>{analisis.duracionTotal} {unidad}</b>
+        {' · '}Fin estimado: <b>{analisis.finProyecto}</b>
+        {' · '}Ítems críticos: <b>{criticos.length}</b> de {analisis.resultado.length}
       </p>
+
       <table>
         <thead>
           <tr>
             <th>Ítem</th>
             <th>Designación</th>
-            <th>Dur.</th>
+            <th>Dur. ({habiles ? 'háb.' : 'corr.'})</th>
             <th>Inicio cargado</th>
             <th>Inicio temprano</th>
             <th>Fin temprano</th>
@@ -67,10 +87,13 @@ function ModuloAnalisis({ items=[] }) {
           ))}
         </tbody>
       </table>
-      <DiagramaGantt 
-      resultado={analisis.resultado}
-      duracionTotal={analisis.duracionTotal}
-      inicioProyecto={analisis.inicioProyecto}/>
+
+      <DiagramaGantt
+        resultado={analisis.resultado}
+        duracionTotal={analisis.duracionTotal}
+        calendario={analisis.calendario}
+        diasHabiles={analisis.diasHabiles}
+      />
     </div>
   )
 }

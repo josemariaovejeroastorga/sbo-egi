@@ -1,5 +1,6 @@
 import { deDias } from '../CaminoCritico/CaminoCritico'
 import { useState } from 'react'
+import { esHabil } from '../Calendario/Calendario'
 
 const PX_DIA = 14
 const ALTO_FILA = 26
@@ -7,15 +8,17 @@ const ANCHO_ETIQUETA = 260
 const ROJO = '#d62828'
 const GRIS = '#8a8f98'
 
-function DiagramaGantt({ resultado, duracionTotal, inicioProyecto }) {
+function DiagramaGantt({ resultado, duracionTotal, calendario, diasHabiles }) {
+  
   const [verFlechas, setVerFlechas] = useState('todas')
-
   const filas = [...resultado].sort((a, b) => a.posicion - b.posicion)
   const porItem = new Map(filas.map((f) => [f.item, f]))
   const indice = new Map(filas.map((f, i) => [f.item, i]))
 
   const marcas = []
-  for (let d = 0; d <= duracionTotal; d += 7) marcas.push(d)
+  const paso = diasHabiles ? 5 : 7   // una marca por semana
+  for (let d = 0; d <= duracionTotal; d += paso) marcas.push(d)
+  
 
   const yCentro = (item) => (indice.get(item) + 1) * ALTO_FILA + ALTO_FILA / 2
 
@@ -121,9 +124,27 @@ function DiagramaGantt({ resultado, duracionTotal, inicioProyecto }) {
                 paddingLeft: 2,
               }}
             >
-              {deDias(inicioProyecto + d).slice(0, 5)}
+              {deDias(calendario[d]).slice(0, 5)}
             </div>
           ))}
+
+          {!diasHabiles &&
+  Array.from({ length: duracionTotal }, (_, d) => d)
+    .filter((d) => !esHabil(calendario[d]))
+    .map((d) => (
+      <div
+        key={`nolab-${d}`}
+        title="Día no laborable"
+        style={{
+          position: 'absolute',
+          left: d * PX_DIA,
+          width: PX_DIA,
+          top: ALTO_FILA,
+          bottom: 0,
+          background: '#f0f0f0',
+        }}
+      />
+    ))}
 
           {filas.map((f, i) => {
             const top = (i + 1) * ALTO_FILA + 5
